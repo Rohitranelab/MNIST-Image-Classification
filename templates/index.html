@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MNIST Digit Recognition</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>MNIST Digit Recognition</h1>
+
+        <p class="subtitle">
+            Draw a digit from 0 to 9
+        </p>
+
+
+        <div class="main-content">
+
+            <!-- ========================= -->
+            <!-- Drawing Section -->
+            <!-- ========================= -->
+
+            <div class="drawing-section">
+
+                <h2>Draw Digit</h2>
+
+                <canvas
+                    id="canvas"
+                    width="300"
+                    height="300">
+                </canvas>
+
+
+                <div class="buttons">
+
+                    <button
+                        type="button"
+                        id="predictBtn">
+                        Recognise
+                    </button>
+
+                    <button
+                        type="button"
+                        id="clearBtn">
+                        Clear
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================= -->
+            <!-- Result Section -->
+            <!-- ========================= -->
+
+            <div class="result-section">
+
+                <h2>Prediction</h2>
+
+                <div id="result">
+
+                    <span id="digit">?</span>
+
+                </div>
+
+                <p id="confidence">
+                    Draw a digit and click Recognise
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- JavaScript -->
+    <!-- ========================= -->
+
+    <script>
+
+        // Get HTML elements
+        const canvas = document.getElementById("canvas");
+
+        const ctx = canvas.getContext("2d");
+
+        const predictBtn =
+            document.getElementById("predictBtn");
+
+        const clearBtn =
+            document.getElementById("clearBtn");
+
+        const digitElement =
+            document.getElementById("digit");
+
+        const confidenceElement =
+            document.getElementById("confidence");
+
+
+        // ==========================================
+        // Canvas Setup
+        // ==========================================
+
+        function clearCanvas() {
+
+            // White background
+            ctx.fillStyle = "white";
+
+            ctx.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+        }
+
+        clearCanvas();
+
+
+        // ==========================================
+        // Drawing Settings
+        // ==========================================
+
+        ctx.lineWidth = 15;
+
+        ctx.lineCap = "round";
+
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = "black";
+
+
+        let drawing = false;
+
+
+        // ==========================================
+        // Get Mouse Position
+        // ==========================================
+
+        function getMousePosition(event) {
+
+            const rect = canvas.getBoundingClientRect();
+
+            return {
+
+                x:
+                    (event.clientX - rect.left)
+                    * (canvas.width / rect.width),
+
+                y:
+                    (event.clientY - rect.top)
+                    * (canvas.height / rect.height)
+
+            };
+
+        }
+
+
+        // ==========================================
+        // Start Drawing
+        // ==========================================
+
+        canvas.addEventListener(
+            "mousedown",
+            function (event) {
+
+                drawing = true;
+
+                const position =
+                    getMousePosition(event);
+
+                ctx.beginPath();
+
+                ctx.moveTo(
+                    position.x,
+                    position.y
+                );
+
+            }
+        );
+
+
+        // ==========================================
+        // Draw
+        // ==========================================
+
+        canvas.addEventListener(
+            "mousemove",
+            function (event) {
+
+                if (!drawing) {
+                    return;
+                }
+
+                const position =
+                    getMousePosition(event);
+
+                ctx.lineTo(
+                    position.x,
+                    position.y
+                );
+
+                ctx.stroke();
+
+            }
+        );
+
+
+        // ==========================================
+        // Stop Drawing
+        // ==========================================
+
+        canvas.addEventListener(
+            "mouseup",
+            function () {
+
+                drawing = false;
+
+                ctx.beginPath();
+
+            }
+        );
+
+
+        canvas.addEventListener(
+            "mouseleave",
+            function () {
+
+                drawing = false;
+
+                ctx.beginPath();
+
+            }
+        );
+
+
+        // ==========================================
+        // Touch Support
+        // ==========================================
+
+        canvas.addEventListener(
+            "touchstart",
+            function (event) {
+
+                event.preventDefault();
+
+                drawing = true;
+
+                const touch =
+                    event.touches[0];
+
+                const rect =
+                    canvas.getBoundingClientRect();
+
+                const x =
+                    (touch.clientX - rect.left)
+                    * (canvas.width / rect.width);
+
+                const y =
+                    (touch.clientY - rect.top)
+                    * (canvas.height / rect.height);
+
+                ctx.beginPath();
+
+                ctx.moveTo(x, y);
+
+            }
+        );
+
+
+        canvas.addEventListener(
+            "touchmove",
+            function (event) {
+
+                event.preventDefault();
+
+                if (!drawing) {
+                    return;
+                }
+
+                const touch =
+                    event.touches[0];
+
+                const rect =
+                    canvas.getBoundingClientRect();
+
+                const x =
+                    (touch.clientX - rect.left)
+                    * (canvas.width / rect.width);
+
+                const y =
+                    (touch.clientY - rect.top)
+                    * (canvas.height / rect.height);
+
+                ctx.lineTo(x, y);
+
+                ctx.stroke();
+
+            }
+        );
+
+
+        canvas.addEventListener(
+            "touchend",
+            function () {
+
+                drawing = false;
+
+                ctx.beginPath();
+
+            }
+        );
+
+
+        // ==========================================
+        // Clear Button
+        // ==========================================
+
+        clearBtn.addEventListener(
+            "click",
+            function () {
+
+                clearCanvas();
+
+                digitElement.textContent = "?";
+
+                confidenceElement.textContent =
+                    "Draw a digit and click Recognise";
+
+            }
+        );
+
+
+        // ==========================================
+        // Recognise Button
+        // ==========================================
+
+        predictBtn.addEventListener(
+            "click",
+            async function () {
+
+                // Convert canvas to PNG Base64
+                const imageData =
+                    canvas.toDataURL("image/png");
+
+
+                // Check image data
+                console.log(
+                    "Canvas image:",
+                    imageData.substring(0, 50)
+                );
+
+
+                // Show processing message
+                digitElement.textContent = "...";
+
+                confidenceElement.textContent =
+                    "Recognising digit...";
+
+
+                try {
+
+                    // Send image to Flask
+                    const response =
+                        await fetch("/predict", {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                image: imageData
+                            })
+
+                        });
+
+
+                    // Convert response to JSON
+                    const result =
+                        await response.json();
+
+
+                    console.log(
+                        "Server response:",
+                        result
+                    );
+
+
+                    // Check for Flask error
+                    if (!response.ok ||
+                        result.error) {
+
+                        digitElement.textContent = "?";
+
+                        confidenceElement.textContent =
+                            "Error: " +
+                            (result.error ||
+                             "Prediction failed");
+
+                        return;
+                    }
+
+
+                    // Display predicted digit
+                    digitElement.textContent =
+                        result.digit;
+
+
+                    // Display confidence
+                    confidenceElement.textContent =
+                        "Confidence: " +
+                        result.confidence +
+                        "%";
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Prediction error:",
+                        error
+                    );
+
+                    digitElement.textContent = "?";
+
+                    confidenceElement.textContent =
+                        "Unable to connect to Flask server.";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

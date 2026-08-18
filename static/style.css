@@ -1,0 +1,213 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: Arial, sans-serif;
+
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #f2f4f7;
+}
+
+
+.container {
+
+    width: 850px;
+
+    padding: 40px;
+
+    background: white;
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.1);
+
+    text-align: center;
+}
+
+
+h1 {
+
+    font-size: 36px;
+
+    margin-bottom: 10px;
+
+    color: #222;
+}
+
+
+.subtitle {
+
+    color: #666;
+
+    margin-bottom: 35px;
+
+    font-size: 18px;
+}
+
+
+.main-content {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 50px;
+}
+
+
+.drawing-section,
+.result-section {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+}
+
+
+h2 {
+
+    margin-bottom: 15px;
+
+    color: #333;
+}
+
+
+canvas {
+
+    width: 300px;
+
+    height: 300px;
+
+    border: 3px solid #333;
+
+    border-radius: 10px;
+
+    background: white;
+
+    cursor: crosshair;
+}
+
+
+.buttons {
+
+    display: flex;
+
+    gap: 15px;
+
+    margin-top: 20px;
+}
+
+
+button {
+
+    padding: 12px 25px;
+
+    border: none;
+
+    border-radius: 7px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+
+#predictBtn {
+
+    background: #2563eb;
+
+    color: white;
+}
+
+
+#predictBtn:hover {
+
+    background: #1d4ed8;
+}
+
+
+#clearBtn {
+
+    background: #e5e7eb;
+
+    color: #222;
+}
+
+
+#clearBtn:hover {
+
+    background: #d1d5db;
+}
+
+
+#result {
+
+    width: 200px;
+
+    height: 200px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    border: 3px solid #2563eb;
+
+    border-radius: 15px;
+
+    background: #f8fafc;
+}
+
+
+#digit {
+
+    font-size: 120px;
+
+    font-weight: bold;
+
+    color: #2563eb;
+}
+
+
+#confidence {
+
+    margin-top: 20px;
+
+    font-size: 18px;
+
+    color: #555;
+}
+
+
+@media (max-width: 800px) {
+
+    .container {
+
+        width: 95%;
+
+        padding: 25px;
+    }
+
+    .main-content {
+
+        flex-direction: column;
+
+        gap: 35px;
+    }
+
+}
