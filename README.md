@@ -383,4 +383,4 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 > ✔ Touch and mouse support for cross-device usability
 > ✔ Transparent, honest documentation — no inflated or fabricated results
 
-</div>  
+</div>
